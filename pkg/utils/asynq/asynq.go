@@ -10,6 +10,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/goccy/go-yaml"
 	"github.com/hibiken/asynq"
@@ -112,13 +115,23 @@ func GetQueueName(ctx context.Context) string {
 
 // NewRedisClientOptFromConfig returns an [asynq.RedisClientOpt] from the
 // provided [config.RedisConfig] configuration.
-func NewRedisClientOptFromConfig(conf config.RedisConfig) asynq.RedisClientOpt {
-	// TODO: Handle authentication, TLS, etc.
+func NewRedisClientOptFromConfig(conf config.RedisConfig) (asynq.RedisClientOpt, error) {
+	// TODO: Handle TLS, etc.
 	opts := asynq.RedisClientOpt{
-		Addr: conf.Endpoint,
+		Addr:     conf.Endpoint,
+		Username: conf.Username,
+		DB:       conf.DB,
 	}
 
-	return opts
+	if conf.PasswordFile != "" {
+		rawPassword, err := os.ReadFile(filepath.Clean(conf.PasswordFile))
+		if err != nil {
+			return asynq.RedisClientOpt{}, fmt.Errorf("unable to read redis password file: %w", err)
+		}
+		opts.Password = strings.TrimSpace(string(rawPassword))
+	}
+
+	return opts, nil
 }
 
 // TaskConstructor is a function which creates and returns a new [asynq.Task].

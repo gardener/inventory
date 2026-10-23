@@ -30,7 +30,10 @@ func NewSchedulerCommand() *cli.Command {
 				Aliases: []string{"s"},
 				Action: func(ctx *cli.Context) error {
 					conf := getConfig(ctx)
-					scheduler := newScheduler(conf)
+					scheduler, err := newScheduler(conf)
+					if err != nil {
+						return err
+					}
 
 					// Add the periodic tasks from the registry
 					walker := func(spec string, task *asynq.Task) error {
@@ -105,7 +108,10 @@ func NewSchedulerCommand() *cli.Command {
 				},
 				Action: func(ctx *cli.Context) error {
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 					items, err := inspector.SchedulerEntries()
 					if err != nil {

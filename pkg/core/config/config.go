@@ -661,6 +661,19 @@ type AWSTokenFileRetrieverConfig struct {
 type RedisConfig struct {
 	// Endpoint is the endpoint of the Redis service.
 	Endpoint string `yaml:"endpoint"`
+
+	// Username specifies the username to use when authenticating against the
+	// Redis/Valkey service using Redis ACLs. May be left empty when using
+	// password-only authentication.
+	Username string `yaml:"username"`
+
+	// PasswordFile specifies the file path of the file containing the password
+	// to use when authenticating against the Redis/Valkey service.
+	PasswordFile string `yaml:"password_file"`
+
+	// DB specifies the Redis database to select after connecting to the
+	// service.
+	DB int `yaml:"db"`
 }
 
 // DatabaseConfig provides database specific configuration settings.

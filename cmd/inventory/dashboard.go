@@ -46,8 +46,14 @@ func NewDashboardCommand() *cli.Command {
 				Aliases: []string{"s"},
 				Action: func(ctx *cli.Context) error {
 					conf := getConfig(ctx)
-					redisClientOpt := newRedisClientOpt(conf)
-					inspector := newInspector(conf)
+					redisClientOpt, err := newRedisClientOpt(conf)
+					if err != nil {
+						return err
+					}
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 
 					// Asynq UI

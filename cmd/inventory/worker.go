@@ -38,7 +38,10 @@ func NewWorkerCommand() *cli.Command {
 				Aliases: []string{"ls"},
 				Action: func(ctx *cli.Context) error {
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 					servers, err := inspector.Servers()
 					if err != nil {
@@ -121,7 +124,10 @@ func NewWorkerCommand() *cli.Command {
 					}
 
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 					servers, err := inspector.Servers()
 					if err != nil {
@@ -162,11 +168,20 @@ func NewWorkerCommand() *cli.Command {
 						return err
 					}
 					defer db.Close() // nolint: errcheck
-					client := newAsynqClient(conf)
+					client, err := newAsynqClient(conf)
+					if err != nil {
+						return err
+					}
 					defer client.Close() // nolint: errcheck
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
-					worker := newWorker(ctx.Context, conf)
+					worker, err := newWorker(ctx.Context, conf)
+					if err != nil {
+						return err
+					}
 
 					// Gardener client configs
 					if err := configureGardenerClient(ctx.Context, conf); err != nil {

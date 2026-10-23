@@ -20,6 +20,21 @@ logging:
 redis:
   endpoint: valkey:6379
 
+  # Optional username to use when authenticating against the Redis/Valkey
+  # service using Redis ACLs. Leave empty for password-only authentication.
+  #
+  # username: inventory
+
+  # Optional path to a file containing the password to use when authenticating
+  # against the Redis/Valkey service. The password is provided out-of-band via a
+  # file, so that it is not kept inline in the configuration.
+  #
+  # password_file: /path/to/redis-password
+
+  # Optional Redis database to select after connecting to the service.
+  #
+  # db: 0
+
 # Database settings
 database:
   dsn: "postgresql://inventory:p4ssw0rd@postgres:5432/inventory?sslmode=disable"

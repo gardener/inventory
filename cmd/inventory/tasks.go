@@ -64,7 +64,10 @@ func NewTaskCommand() *cli.Command {
 				Action: func(ctx *cli.Context) error {
 					taskID := ctx.String("id")
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 
 					return inspector.CancelProcessing(taskID)
@@ -91,7 +94,10 @@ func NewTaskCommand() *cli.Command {
 					taskID := ctx.String("id")
 					queue := ctx.String("queue")
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 
 					return inspector.DeleteTask(queue, taskID)
@@ -297,7 +303,10 @@ func NewTaskCommand() *cli.Command {
 				},
 				Action: func(ctx *cli.Context) error {
 					conf := getConfig(ctx)
-					client := newAsynqClient(conf)
+					client, err := newAsynqClient(conf)
+					if err != nil {
+						return err
+					}
 					defer client.Close() // nolint: errcheck
 
 					taskName := ctx.String("task")
@@ -356,7 +365,10 @@ func NewTaskCommand() *cli.Command {
 					queueName := ctx.String("queue")
 					taskID := ctx.String("id")
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 					info, err := inspector.GetTaskInfo(queueName, taskID)
 					if err != nil {
@@ -433,7 +445,10 @@ func printTasksInState(ctx *cli.Context, state asynq.TaskState) error {
 	size := ctx.Int("size")
 	queueName := ctx.String("queue")
 	conf := getConfig(ctx)
-	inspector := newInspector(conf)
+	inspector, err := newInspector(conf)
+	if err != nil {
+		return err
+	}
 	defer inspector.Close() // nolint: errcheck
 	headers := []string{
 		"ID",
