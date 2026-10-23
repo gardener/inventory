@@ -8,7 +8,9 @@ package asynq
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/hibiken/asynq"
@@ -113,6 +115,33 @@ func NewMetricsMiddleware() asynq.MiddlewareFunc {
 			}
 
 			return err
+		}
+
+		return asynq.HandlerFunc(mw)
+	}
+
+	return asynq.MiddlewareFunc(middleware)
+}
+
+// NewDisabledTasksMiddleware returns a new [asynq.MiddlewareFunc] which
+// disables tasks from being executed by workers based on an operator provided
+// list of tasks.
+func NewDisabledTasksMiddleware(items []string) asynq.MiddlewareFunc {
+	middleware := func(handler asynq.Handler) asynq.Handler {
+		mw := func(ctx context.Context, task *asynq.Task) error {
+			taskName := task.Type()
+			logger := GetLogger(ctx)
+			if slices.Contains(items, taskName) {
+				logger.Warn(
+					"task will not be executed",
+					"task", taskName,
+					"reason", "disabled by an operator",
+				)
+
+				return SkipRetry(fmt.Errorf("task %s is disabled by an operator", taskName))
+			}
+
+			return handler.ProcessTask(ctx, task)
 		}
 
 		return asynq.HandlerFunc(mw)

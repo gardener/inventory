@@ -694,6 +694,17 @@ type WorkerConfig struct {
 	// always processed first, and tasks from queues with lower priority are
 	// processed only after higher priority queues are empty.
 	StrictPriority bool `yaml:"strict_priority"`
+
+	// DisabledTasks specifies the list of tasks which are disabled by an
+	// operator. These tasks will not be executed by workers.
+	DisabledTasks []DisabledTaskConfig `yaml:"disabled_tasks"`
+}
+
+// DisabledTaskConfig specifies a task which is disabled by an operator and will
+// not be executed by workers.
+type DisabledTaskConfig struct {
+	// Name specifies the name of a task which is disabled.
+	Name string `yaml:"name"`
 }
 
 // WorkerMetricsConfig provides settings for exposing worker-related metrics

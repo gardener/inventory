@@ -149,6 +149,14 @@ func NewWorkerCommand() *cli.Command {
 				Aliases: []string{"s"},
 				Action: func(ctx *cli.Context) error {
 					conf := getConfig(ctx)
+
+					// Validate that the list of disabled tasks contains valid task names
+					for _, item := range conf.Worker.DisabledTasks {
+						if !registry.TaskRegistry.Exists(item.Name) {
+							return fmt.Errorf("task %s is marked as disabled, but no such task exists", item.Name)
+						}
+					}
+
 					db, err := newDB(conf)
 					if err != nil {
 						return err
@@ -198,7 +206,21 @@ func NewWorkerCommand() *cli.Command {
 					// Register our task handlers using the default registry
 					worker.HandlersFromRegistry(registry.TaskRegistry)
 					_ = registry.TaskRegistry.Range(func(name string, _ asynq.Handler) error {
-						slog.Info("registered task", "name", name)
+						attrs := []slog.Attr{
+							slog.String("name", name),
+						}
+
+						if slices.ContainsFunc(conf.Worker.DisabledTasks, func(item config.DisabledTaskConfig) bool {
+							return item.Name == name
+						}) {
+							attrs = append(
+								attrs,
+								slog.Bool("disabled", true),
+								slog.String("reason", "disabled by an operator"),
+							)
+						}
+
+						slog.LogAttrs(ctx.Context, slog.LevelInfo, "registered task", attrs...)
 
 						return nil
 					})

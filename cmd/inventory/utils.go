@@ -117,7 +117,13 @@ func newWorker(ctx context.Context, conf *config.Config) *workerutils.Worker {
 	worker := workerutils.NewFromConfig(ctx, redisClientOpt, conf.Worker, opts...)
 
 	// Configure middlewares
+	disabledTasks := make([]string, 0)
+	for _, item := range conf.Worker.DisabledTasks {
+		disabledTasks = append(disabledTasks, item.Name)
+	}
+
 	middlewares := []asynq.MiddlewareFunc{
+		asynqutils.NewDisabledTasksMiddleware(disabledTasks),
 		asynqutils.NewLoggerMiddleware(slog.Default()),
 		asynqutils.NewConfigMiddleware(conf),
 		asynqutils.NewMeasuringMiddleware(),
