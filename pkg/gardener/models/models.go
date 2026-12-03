@@ -21,6 +21,7 @@ const (
 	ProjectModelName                    = "g:model:project"
 	SeedModelName                       = "g:model:seed"
 	ShootModelName                      = "g:model:shoot"
+	ShootNodeModelName                  = "g:model:shoot_node"
 	MachineModelName                    = "g:model:machine"
 	BackupBucketModelName               = "g:model:backup_bucket"
 	CloudProfileModelName               = "g:model:cloud_profile"
@@ -48,6 +49,7 @@ var models = map[string]any{
 	ProjectModelName:                    &Project{},
 	SeedModelName:                       &Seed{},
 	ShootModelName:                      &Shoot{},
+	ShootNodeModelName:                  &ShootNode{},
 	MachineModelName:                    &Machine{},
 	BackupBucketModelName:               &BackupBucket{},
 	CloudProfileModelName:               &CloudProfile{},
@@ -185,6 +187,21 @@ type Machine struct {
 	SeedName          string    `bun:"seed_name,notnull"`
 	CreationTimestamp time.Time `bun:"creation_timestamp,nullzero"`
 	Seed              *Seed     `bun:"rel:has-one,join:seed_name=name"`
+	Shoot             *Shoot    `bun:"rel:has-one,join:namespace=technical_id"`
+}
+
+// ShootNode represents a Kubernetes worker node collected from the data-plane
+// of a Gardener shoot cluster.
+type ShootNode struct {
+	bun.BaseModel `bun:"table:g_shoot_node"`
+	coremodels.Model
+
+	Name              string    `bun:"name,notnull,unique:g_shoot_node_key"`
+	Namespace         string    `bun:"namespace,notnull,unique:g_shoot_node_key"`
+	ProviderID        string    `bun:"provider_id,nullzero"`
+	MachineName       string    `bun:"machine_name,nullzero"`
+	ProjectName       string    `bun:"project_name,notnull"`
+	CreationTimestamp time.Time `bun:"creation_timestamp,nullzero"`
 	Shoot             *Shoot    `bun:"rel:has-one,join:namespace=technical_id"`
 }
 
