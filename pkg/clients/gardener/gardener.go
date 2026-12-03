@@ -254,6 +254,37 @@ func (c *Client) MCMClient(ctx context.Context, name string) (*machineversioned.
 	return machineversioned.NewForConfig(config)
 }
 
+// ShootRestConfig returns a [rest.Config] with read-only (viewer) access to the
+// data-plane of the shoot cluster identified by the given project namespace and
+// shoot name.
+func (c *Client) ShootRestConfig(ctx context.Context, projectNamespace string, shootName string) (*rest.Config, error) {
+	kubeConfig, err := c.ViewerKubeconfig(ctx, projectNamespace, shootName, 1*time.Hour)
+	if err != nil {
+		return nil, err
+	}
+
+	restConfig, err := clientcmd.RESTConfigFromKubeConfig(kubeConfig)
+	if err != nil {
+		return nil, err
+	}
+
+	restConfig.UserAgent = c.userAgent
+
+	return restConfig, nil
+}
+
+// ShootClient returns a [kubernetes.Clientset] with read-only (viewer) access
+// to the data-plane of the shoot cluster identified by the given project
+// namespace and shoot name.
+func (c *Client) ShootClient(ctx context.Context, projectNamespace string, shootName string) (*kubernetes.Clientset, error) {
+	config, err := c.ShootRestConfig(ctx, projectNamespace, shootName)
+	if err != nil {
+		return nil, err
+	}
+
+	return kubernetes.NewForConfig(config)
+}
+
 // ViewerKubeconfig generates a new kubeconfig with read-only access for a shoot
 // cluster from a given project namespace.
 func (c *Client) ViewerKubeconfig(ctx context.Context, projectNamespace string, shootName string, expiration time.Duration) ([]byte, error) {
