@@ -56,6 +56,15 @@ var (
 		nil,
 	)
 
+	// shootNodesDesc is the descriptor for a metric, which tracks the number
+	// of collected Gardener Shoot worker nodes.
+	shootNodesDesc = prometheus.NewDesc(
+		prometheus.BuildFQName(metrics.Namespace, "", "g_shoot_nodes"),
+		"A gauge which tracks the number of collected Gardener shoot worker nodes",
+		[]string{"shoot"},
+		nil,
+	)
+
 	// backupBucketsDesc is the descriptor for a metric, which tracks the
 	// number of collected Gardener Backup Buckets.
 	backupBucketsDesc = prometheus.NewDesc(
@@ -120,6 +129,7 @@ func init() {
 		shootsDesc,
 		seedsDesc,
 		machinesDesc,
+		shootNodesDesc,
 		backupBucketsDesc,
 		cloudProfilesDesc,
 		seedVolumesDesc,

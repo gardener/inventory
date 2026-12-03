@@ -33,6 +33,14 @@ func GetProjectsFromDB(ctx context.Context) ([]models.Project, error) {
 	return items, err
 }
 
+// GetShootsFromDB fetches the [models.Shoot] items from the database.
+func GetShootsFromDB(ctx context.Context) ([]models.Shoot, error) {
+	items := make([]models.Shoot, 0)
+	err := db.DB.NewSelect().Model(&items).Scan(ctx)
+
+	return items, err
+}
+
 // ErrCannotInferShoot is an error which is returned when a shoot cannot be
 // inferred from the specified instance name.
 var ErrCannotInferShoot = errors.New("cannot infer shoot")

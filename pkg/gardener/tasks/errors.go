@@ -18,6 +18,14 @@ var ErrNoProjectNamespace = errors.New("no project namespace specified")
 // was not specified.
 var ErrNoSeedCluster = errors.New("no seed cluster specified")
 
+// ErrNoShootName is an error, which is returned when an expected Shoot Name was
+// not specified as part of the task payload.
+var ErrNoShootName = errors.New("no shoot name specified")
+
+// ErrNoTechnicalID is an error, which is returned when an expected Shoot
+// Technical ID was not specified as part of the task payload.
+var ErrNoTechnicalID = errors.New("no technical id specified")
+
 // ErrNoProviderConfig is returned when an expected provider config is
 // missing from the payload.
 var ErrNoProviderConfig = errors.New("no provider config specified")

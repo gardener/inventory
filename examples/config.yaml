@@ -507,6 +507,9 @@ scheduler:
     - name: "g:task:collect-shoots"
       spec: "@every 1h"
       desc: "Collect Gardener Shoots"
+    - name: "g:task:collect-shoot-nodes"
+      spec: "@every 1h"
+      desc: "Collect Gardener Shoot worker Nodes"
     - name: "g:task:collect-machines"
       spec: "@every 1h"
       desc: "Collect Gardener Machines"
@@ -681,6 +684,8 @@ scheduler:
           - name: "g:model:seed"
             duration: 24h
           - name: "g:model:shoot"
+            duration: 24h
+          - name: "g:model:shoot_node"
             duration: 24h
           - name: "g:model:machine"
             duration: 24h
