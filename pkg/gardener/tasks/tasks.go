@@ -35,6 +35,7 @@ func HandleCollectAllTask(ctx context.Context, _ *asynq.Task) error {
 		NewCollectProjectsTask,
 		NewCollectSeedsTask,
 		NewCollectShootsTask,
+		NewCollectShootNodesTask,
 		NewCollectMachinesTask,
 		NewCollectBackupBucketsTask,
 		NewCollectCloudProfilesTask,
@@ -69,6 +70,7 @@ func init() {
 	registry.TaskRegistry.MustRegister(TaskCollectProjects, asynq.HandlerFunc(HandleCollectProjectsTask))
 	registry.TaskRegistry.MustRegister(TaskCollectSeeds, asynq.HandlerFunc(HandleCollectSeedsTask))
 	registry.TaskRegistry.MustRegister(TaskCollectShoots, asynq.HandlerFunc(HandleCollectShootsTask))
+	registry.TaskRegistry.MustRegister(TaskCollectShootNodes, asynq.HandlerFunc(HandleCollectShootNodesTask))
 	registry.TaskRegistry.MustRegister(TaskCollectMachines, asynq.HandlerFunc(HandleCollectMachinesTask))
 	registry.TaskRegistry.MustRegister(TaskCollectBackupBuckets, asynq.HandlerFunc(HandleCollectBackupBucketsTask))
 	registry.TaskRegistry.MustRegister(TaskCollectCloudProfiles, asynq.HandlerFunc(HandleCollectCloudProfilesTask))
