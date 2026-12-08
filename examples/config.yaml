@@ -20,6 +20,21 @@ logging:
 redis:
   endpoint: valkey:6379
 
+  # Optional username to use when authenticating against the Redis/Valkey
+  # service using Redis ACLs. Leave empty for password-only authentication.
+  #
+  # username: inventory
+
+  # Optional path to a file containing the password to use when authenticating
+  # against the Redis/Valkey service. The password is provided out-of-band via a
+  # file, so that it is not kept inline in the configuration.
+  #
+  # password_file: /path/to/redis-password
+
+  # Optional Redis database to select after connecting to the service.
+  #
+  # db: 0
+
 # Database settings
 database:
   dsn: "postgresql://inventory:p4ssw0rd@postgres:5432/inventory?sslmode=disable"
@@ -121,6 +136,14 @@ worker:
   # first, and tasks from queues with lower priority are processed only after
   # higher priority queues are empty.
   strict_priority: false
+
+  # Tasks which are disabled by an operator. A task which is disabled by an
+  # operator will be prevented from being executed by workers.
+  #
+  # disabled_tasks:
+  #   - name: "aux:task:command"
+  #   - name: "gcp:task:collect-instances"
+  #   - name: "g:task:collect-projects"
 
 # Dashboard settings
 dashboard:
@@ -370,7 +393,7 @@ openstack:
   # various OpenStack services. The currently supported authentication
   # mechanisms are `password' for username and password, `app_credentials' for
   # Application Credentials and `vault_secret' for credentials provided by a
-  # Vault secret..
+  # Vault secret.
   credentials:
     # Example of using username/password for authentication
     local:

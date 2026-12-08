@@ -85,28 +85,38 @@ func newLogger(w io.Writer, conf *config.Config) (*slog.Logger, error) {
 }
 
 // newRedisClientOpt returns a new [asynq.RedisClientOpt] from the given config.
-func newRedisClientOpt(conf *config.Config) asynq.RedisClientOpt {
+func newRedisClientOpt(conf *config.Config) (asynq.RedisClientOpt, error) {
 	return asynqutils.NewRedisClientOptFromConfig(conf.Redis)
 }
 
 // newAsynqClient creates a new [asynq.Client] from the given config
-func newAsynqClient(conf *config.Config) *asynq.Client {
-	redisClientOpt := newRedisClientOpt(conf)
+func newAsynqClient(conf *config.Config) (*asynq.Client, error) {
+	redisClientOpt, err := newRedisClientOpt(conf)
+	if err != nil {
+		return nil, err
+	}
 
-	return asynq.NewClient(redisClientOpt)
+	return asynq.NewClient(redisClientOpt), nil
 }
 
 // newInspector returns a new [asynq.Inspector] from the given config.
-func newInspector(conf *config.Config) *asynq.Inspector {
-	redisClientOpt := newRedisClientOpt(conf)
+func newInspector(conf *config.Config) (*asynq.Inspector, error) {
+	redisClientOpt, err := newRedisClientOpt(conf)
+	if err != nil {
+		return nil, err
+	}
 
-	return asynq.NewInspector(redisClientOpt)
+	return asynq.NewInspector(redisClientOpt), nil
 }
 
 // newWorker creates a new [workerutils.Worker] from the given config.
-func newWorker(ctx context.Context, conf *config.Config) *workerutils.Worker {
-	redisClientOpt := newRedisClientOpt(conf)
-	opts := make([]workerutils.Option, 0)
+func newWorker(ctx context.Context, conf *config.Config) (*workerutils.Worker, error) {
+	redisClientOpt, err := newRedisClientOpt(conf)
+	if err != nil {
+		return nil, err
+	}
+
+	opts := make([]workerutils.Option, 0) //nolint:prealloc
 	logLevel := asynq.InfoLevel
 	if conf.Debug {
 		logLevel = asynq.DebugLevel
@@ -117,7 +127,13 @@ func newWorker(ctx context.Context, conf *config.Config) *workerutils.Worker {
 	worker := workerutils.NewFromConfig(ctx, redisClientOpt, conf.Worker, opts...)
 
 	// Configure middlewares
+	disabledTasks := make([]string, 0)
+	for _, item := range conf.Worker.DisabledTasks {
+		disabledTasks = append(disabledTasks, item.Name)
+	}
+
 	middlewares := []asynq.MiddlewareFunc{
+		asynqutils.NewDisabledTasksMiddleware(disabledTasks),
 		asynqutils.NewLoggerMiddleware(slog.Default()),
 		asynqutils.NewConfigMiddleware(conf),
 		asynqutils.NewMeasuringMiddleware(),
@@ -125,7 +141,7 @@ func newWorker(ctx context.Context, conf *config.Config) *workerutils.Worker {
 	}
 	worker.UseMiddlewares(middlewares...)
 
-	return worker
+	return worker, nil
 }
 
 // newDB returns a new [bun.DB] database from the given config.
@@ -172,8 +188,11 @@ func newMigrator(conf *config.Config, db *bun.DB) (*migrate.Migrator, error) {
 }
 
 // newScheduler creates a new [asynq.Scheduler] from the given config.
-func newScheduler(conf *config.Config) *asynq.Scheduler {
-	redisClientOpt := newRedisClientOpt(conf)
+func newScheduler(conf *config.Config) (*asynq.Scheduler, error) {
+	redisClientOpt, err := newRedisClientOpt(conf)
+	if err != nil {
+		return nil, err
+	}
 
 	// TODO: Logger, etc.
 	// TODO: PostEnqueue hook to emit metrics per tasks
@@ -191,8 +210,9 @@ func newScheduler(conf *config.Config) *asynq.Scheduler {
 	}
 
 	opts := &asynq.SchedulerOpts{
-		PreEnqueueFunc:      preEnqueueFunc,
-		EnqueueErrorHandler: errEnqueueFunc,
+		PreEnqueueFunc: preEnqueueFunc,
+		// TODO: EnqueueErrorHandler is deprecated; migrate to PostEnqueueFunc.
+		EnqueueErrorHandler: errEnqueueFunc, //nolint:staticcheck
 		LogLevel:            logLevel,
 	}
 
@@ -202,7 +222,7 @@ func newScheduler(conf *config.Config) *asynq.Scheduler {
 
 	scheduler := asynq.NewScheduler(redisClientOpt, opts)
 
-	return scheduler
+	return scheduler, nil
 }
 
 // newTableWriter creates a new [tablewriter.Table] with the given [io.Writer]

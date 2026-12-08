@@ -120,7 +120,7 @@ func NewCollector() *Collector {
 // derived key can be used as an `idempotency key' for metrics when adding them
 // via [Collector.AddMetric].
 func Key(item string, rest ...string) string {
-	items := []string{item}
+	items := []string{item} //nolint:prealloc
 	items = append(items, rest...)
 
 	return strings.Join(items, "/")

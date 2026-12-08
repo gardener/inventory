@@ -25,7 +25,10 @@ func NewQueueCommand() *cli.Command {
 				Aliases: []string{"ls"},
 				Action: func(ctx *cli.Context) error {
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 					queues, err := inspector.Queues()
 					if err != nil {
@@ -54,7 +57,10 @@ func NewQueueCommand() *cli.Command {
 				Action: func(ctx *cli.Context) error {
 					queueName := ctx.String("name")
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 					q, err := inspector.GetQueueInfo(queueName)
 					if err != nil {
@@ -95,7 +101,10 @@ func NewQueueCommand() *cli.Command {
 				Action: func(ctx *cli.Context) error {
 					queueName := ctx.String("name")
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 
 					return inspector.PauseQueue(queueName)
@@ -116,7 +125,10 @@ func NewQueueCommand() *cli.Command {
 				Action: func(ctx *cli.Context) error {
 					queueName := ctx.String("name")
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 
 					return inspector.UnpauseQueue(queueName)
@@ -144,7 +156,10 @@ func NewQueueCommand() *cli.Command {
 					queueName := ctx.String("name")
 					messageType := ctx.String("type")
 					conf := getConfig(ctx)
-					inspector := newInspector(conf)
+					inspector, err := newInspector(conf)
+					if err != nil {
+						return err
+					}
 					defer inspector.Close() // nolint: errcheck
 
 					typeToFunc := map[string]func(queue string) (int, error){
@@ -165,7 +180,7 @@ func NewQueueCommand() *cli.Command {
 						return fmt.Errorf("message type should be one of %s", strings.Join(messageTypes, ", "))
 					}
 
-					_, err := deleteFunc(queueName)
+					_, err = deleteFunc(queueName)
 
 					return err
 				},

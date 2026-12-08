@@ -1,4 +1,4 @@
-FROM golang:1.27.4 AS builder
+FROM golang:1.27 AS builder
 ARG TARGETOS
 ARG TARGETARCH
 
@@ -31,7 +31,7 @@ COPY pkg/ ./pkg
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH} go build -a -o inventory ./cmd/inventory
 
 #FROM gcr.io/distroless/static:nonroot
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk add --update \
     python3 curl which bash
 RUN curl -sSL https://sdk.cloud.google.com > /tmp/gcl && \

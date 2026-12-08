@@ -135,7 +135,7 @@ func collectAllProjects(ctx context.Context) error {
 // [models.Projects] and [models.ProjectMember] slices, suitable for persisting
 // into the database.
 func toProjectModels(items []*v1beta1.Project) ([]models.Project, []models.ProjectMember) {
-	projects := make([]models.Project, 0)
+	projects := make([]models.Project, 0) //nolint:prealloc
 	members := make([]models.ProjectMember, 0)
 
 	for _, p := range items {

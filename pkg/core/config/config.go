@@ -661,6 +661,19 @@ type AWSTokenFileRetrieverConfig struct {
 type RedisConfig struct {
 	// Endpoint is the endpoint of the Redis service.
 	Endpoint string `yaml:"endpoint"`
+
+	// Username specifies the username to use when authenticating against the
+	// Redis/Valkey service using Redis ACLs. May be left empty when using
+	// password-only authentication.
+	Username string `yaml:"username"`
+
+	// PasswordFile specifies the file path of the file containing the password
+	// to use when authenticating against the Redis/Valkey service.
+	PasswordFile string `yaml:"password_file"`
+
+	// DB specifies the Redis database to select after connecting to the
+	// service.
+	DB int `yaml:"db"`
 }
 
 // DatabaseConfig provides database specific configuration settings.
@@ -694,6 +707,17 @@ type WorkerConfig struct {
 	// always processed first, and tasks from queues with lower priority are
 	// processed only after higher priority queues are empty.
 	StrictPriority bool `yaml:"strict_priority"`
+
+	// DisabledTasks specifies the list of tasks which are disabled by an
+	// operator. These tasks will not be executed by workers.
+	DisabledTasks []DisabledTaskConfig `yaml:"disabled_tasks"`
+}
+
+// DisabledTaskConfig specifies a task which is disabled by an operator and will
+// not be executed by workers.
+type DisabledTaskConfig struct {
+	// Name specifies the name of a task which is disabled.
+	Name string `yaml:"name"`
 }
 
 // WorkerMetricsConfig provides settings for exposing worker-related metrics
