@@ -444,7 +444,7 @@ func getProjectIDForClient(ctx context.Context, providerClient *gophercloud.Prov
 	}
 
 	if projectID == "" {
-		return "", fmt.Errorf("project ID is empty")
+		return "", errors.New("project ID is empty")
 	}
 
 	return projectID, nil

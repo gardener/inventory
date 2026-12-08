@@ -116,7 +116,7 @@ func newWorker(ctx context.Context, conf *config.Config) (*workerutils.Worker, e
 		return nil, err
 	}
 
-	opts := make([]workerutils.Option, 0)
+	opts := make([]workerutils.Option, 0) //nolint:prealloc
 	logLevel := asynq.InfoLevel
 	if conf.Debug {
 		logLevel = asynq.DebugLevel
@@ -210,8 +210,9 @@ func newScheduler(conf *config.Config) (*asynq.Scheduler, error) {
 	}
 
 	opts := &asynq.SchedulerOpts{
-		PreEnqueueFunc:      preEnqueueFunc,
-		EnqueueErrorHandler: errEnqueueFunc,
+		PreEnqueueFunc: preEnqueueFunc,
+		// TODO: EnqueueErrorHandler is deprecated; migrate to PostEnqueueFunc.
+		EnqueueErrorHandler: errEnqueueFunc, //nolint:staticcheck
 		LogLevel:            logLevel,
 	}
 

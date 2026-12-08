@@ -5,11 +5,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
-	"sort"
+	"slices"
 	"strings"
 	"text/template"
 
@@ -42,7 +43,7 @@ func NewModelCommand() *cli.Command {
 						return err
 					}
 
-					sort.Strings(models)
+					slices.Sort(models)
 					for _, model := range models {
 						fmt.Println(model)
 					}
@@ -95,9 +96,9 @@ func NewModelCommand() *cli.Command {
 
 					switch {
 					case templateData != "" && templateFile != "":
-						return fmt.Errorf("cannot use --template and --template-file at the same time")
+						return errors.New("cannot use --template and --template-file at the same time")
 					case templateData == "" && templateFile == "":
-						return fmt.Errorf("must specify --template or --template-file")
+						return errors.New("must specify --template or --template-file")
 					case templateData != "":
 						templateBody = templateData
 					case templateFile != "":

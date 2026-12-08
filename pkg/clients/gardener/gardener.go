@@ -352,7 +352,8 @@ func (c *Client) getGKESoilClusterRestConfig(ctx context.Context) (*rest.Config,
 			"https://www.googleapis.com/auth/cloud-platform",
 			"openid",
 		},
-		CredentialsFile: c.gkeSoilCluster.CredentialsFile,
+		// TODO: CredentialsFile is deprecated; migrate to a validated credentials source.
+		CredentialsFile: c.gkeSoilCluster.CredentialsFile, //nolint:staticcheck
 	}
 
 	creds, err := credentials.DetectDefault(opts)

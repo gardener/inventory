@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"time"
 
@@ -42,7 +42,7 @@ func NewTaskCommand() *cli.Command {
 						return err
 					}
 
-					sort.Strings(tasks)
+					slices.Sort(tasks)
 					for _, task := range tasks {
 						fmt.Println(task)
 					}
