@@ -63,21 +63,7 @@ func collectGCPMachineImages(ctx context.Context, payload CollectCPMachineImages
 
 	logger := asynqutils.GetLogger(ctx)
 	logger.Info("collecting machine images", "cloud_profile", payload.CloudProfileName)
-	items := make([]models.CloudProfileGCPImage, 0)
-
-	for _, image := range images {
-		for _, version := range image.Versions {
-			item := models.CloudProfileGCPImage{
-				Name:             image.Name,
-				Version:          version.Version,
-				Image:            utils.ResourceNameFromURL(version.Image),
-				Architecture:     ptr.Value(version.Architecture, ""),
-				CloudProfileName: payload.CloudProfileName,
-			}
-
-			items = append(items, item)
-		}
-	}
+	items := extractGCPMachineImages(images, payload.CloudProfileName)
 
 	if len(items) == 0 {
 		return nil
@@ -115,6 +101,38 @@ func collectGCPMachineImages(ctx context.Context, payload CollectCPMachineImages
 	)
 
 	return nil
+}
+
+// extractGCPMachineImages handles extracting image information from MachineImage
+// objects for both the original struct layout and the new one (using CapabilityFlavors).
+func extractGCPMachineImages(images []gcp.MachineImages, cloudProfileName string) []models.CloudProfileGCPImage {
+	items := make([]models.CloudProfileGCPImage, 0)
+
+	for _, image := range images {
+		for _, version := range image.Versions {
+			if len(version.CapabilityFlavors) > 0 {
+				for _, flavor := range version.CapabilityFlavors {
+					items = append(items, models.CloudProfileGCPImage{
+						Name:             image.Name,
+						Version:          version.Version,
+						Image:            utils.ResourceNameFromURL(flavor.Image),
+						Architecture:     architectureFromCapabilities(flavor.Capabilities),
+						CloudProfileName: cloudProfileName,
+					})
+				}
+			} else {
+				items = append(items, models.CloudProfileGCPImage{
+					Name:             image.Name,
+					Version:          version.Version,
+					Image:            utils.ResourceNameFromURL(version.Image),
+					Architecture:     ptr.Value(version.Architecture, ""),
+					CloudProfileName: cloudProfileName,
+				})
+			}
+		}
+	}
+
+	return items
 }
 
 func getGCPMachineImages(providerConfig []byte) ([]gcp.MachineImages, error) {
