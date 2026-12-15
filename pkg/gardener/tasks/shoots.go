@@ -66,8 +66,8 @@ func getCloudProfileName(s v1beta1.Shoot) (string, error) {
 		return s.Spec.CloudProfile.Name, nil
 	}
 
-	if s.Spec.CloudProfileName != nil {
-		return *s.Spec.CloudProfileName, nil
+	if s.Spec.CloudProfile != nil {
+		return s.Spec.CloudProfile.Name, nil
 	}
 
 	return "", fmt.Errorf("no cloud profile name found for shoot %s", s.Name)
