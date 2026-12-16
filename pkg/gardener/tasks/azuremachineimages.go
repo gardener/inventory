@@ -62,31 +62,7 @@ func collectAzureMachineImages(ctx context.Context, payload CollectCPMachineImag
 
 	logger := asynqutils.GetLogger(ctx)
 	logger.Info("collecting machine images", "cloud_profile", payload.CloudProfileName)
-	items := make([]models.CloudProfileAzureImage, 0)
-
-	for _, image := range images {
-		for _, version := range image.Versions {
-			var imageID string
-			imageID = ptr.Value(version.CommunityGalleryImageID, "")
-			if imageID == "" {
-				imageID = ptr.Value(version.SharedGalleryImageID, "")
-			}
-
-			if imageID == "" {
-				imageID = ptr.Value(version.URN, "")
-			}
-
-			item := models.CloudProfileAzureImage{
-				Name:             image.Name,
-				Version:          version.Version,
-				ImageID:          imageID,
-				Architecture:     ptr.Value(version.Architecture, ""),
-				CloudProfileName: payload.CloudProfileName,
-			}
-
-			items = append(items, item)
-		}
-	}
+	items := extractAzureMachineImages(images, payload.CloudProfileName)
 
 	if len(items) == 0 {
 		return nil
@@ -123,6 +99,46 @@ func collectAzureMachineImages(ctx context.Context, payload CollectCPMachineImag
 	)
 
 	return nil
+}
+
+func azureImageID(img azure.Image) string {
+	return cmp.Or(
+		ptr.Value(img.CommunityGalleryImageID, ""),
+		ptr.Value(img.SharedGalleryImageID, ""),
+		ptr.Value(img.URN, ""),
+	)
+}
+
+// extractAzureMachineImages handles extracting image information from MachineImage
+// objects for both the original struct layout and the new one (using CapabilityFlavors).
+func extractAzureMachineImages(images []azure.MachineImages, cloudProfileName string) []models.CloudProfileAzureImage {
+	items := make([]models.CloudProfileAzureImage, 0)
+
+	for _, image := range images {
+		for _, version := range image.Versions {
+			if len(version.CapabilityFlavors) > 0 {
+				for _, flavor := range version.CapabilityFlavors {
+					items = append(items, models.CloudProfileAzureImage{
+						Name:             image.Name,
+						Version:          version.Version,
+						ImageID:          azureImageID(flavor.Image),
+						Architecture:     architectureFromCapabilities(flavor.Capabilities),
+						CloudProfileName: cloudProfileName,
+					})
+				}
+			} else {
+				items = append(items, models.CloudProfileAzureImage{
+					Name:             image.Name,
+					Version:          version.Version,
+					ImageID:          azureImageID(version.Image),
+					Architecture:     ptr.Value(version.Architecture, ""),
+					CloudProfileName: cloudProfileName,
+				})
+			}
+		}
+	}
+
+	return items
 }
 
 func getAzureMachineImages(providerConfig []byte) ([]azure.MachineImages, error) {

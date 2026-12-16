@@ -62,24 +62,7 @@ func collectAWSMachineImages(ctx context.Context, payload CollectCPMachineImages
 
 	logger := asynqutils.GetLogger(ctx)
 	logger.Info("collecting machine images", "cloud_profile", payload.CloudProfileName)
-	items := make([]models.CloudProfileAWSImage, 0)
-
-	for _, image := range images {
-		for _, version := range image.Versions {
-			for _, region := range version.Regions {
-				item := models.CloudProfileAWSImage{
-					Name:             image.Name,
-					Version:          version.Version,
-					RegionName:       region.Name,
-					AMI:              region.AMI,
-					Architecture:     ptr.Value(region.Architecture, ""),
-					CloudProfileName: payload.CloudProfileName,
-				}
-
-				items = append(items, item)
-			}
-		}
-	}
+	items := extractAWSMachineImages(images, payload.CloudProfileName)
 
 	if len(items) == 0 {
 		return nil
@@ -117,6 +100,45 @@ func collectAWSMachineImages(ctx context.Context, payload CollectCPMachineImages
 	)
 
 	return nil
+}
+
+// extractAWSMachineImages handles extracting image information from MachineImage
+// objects for both the original struct layout and the new one (using CapabilityFlavors).
+func extractAWSMachineImages(images []aws.MachineImages, cloudProfileName string) []models.CloudProfileAWSImage {
+	items := make([]models.CloudProfileAWSImage, 0)
+
+	for _, image := range images {
+		for _, version := range image.Versions {
+			if len(version.CapabilityFlavors) > 0 {
+				for _, flavor := range version.CapabilityFlavors {
+					arch := architectureFromCapabilities(flavor.Capabilities)
+					for _, region := range flavor.Regions {
+						items = append(items, models.CloudProfileAWSImage{
+							Name:             image.Name,
+							Version:          version.Version,
+							RegionName:       region.Name,
+							AMI:              region.AMI,
+							Architecture:     arch,
+							CloudProfileName: cloudProfileName,
+						})
+					}
+				}
+			} else {
+				for _, region := range version.Regions {
+					items = append(items, models.CloudProfileAWSImage{
+						Name:             image.Name,
+						Version:          version.Version,
+						RegionName:       region.Name,
+						AMI:              region.AMI,
+						Architecture:     ptr.Value(region.Architecture, ""),
+						CloudProfileName: cloudProfileName,
+					})
+				}
+			}
+		}
+	}
+
+	return items
 }
 
 func getAWSMachineImages(providerConfig []byte) ([]aws.MachineImages, error) {

@@ -5,11 +5,13 @@
 package tasks
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 
 	gardenerv1beta1 "github.com/gardener/gardener/pkg/apis/core/v1beta1"
+	v1beta1constants "github.com/gardener/gardener/pkg/apis/core/v1beta1/constants"
 	"github.com/hibiken/asynq"
 	"github.com/prometheus/client_golang/prometheus"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -214,4 +216,8 @@ func HandleCollectCloudProfilesTask(ctx context.Context, _ *asynq.Task) error {
 	logger.Info("populated gardener cloud profiles", "count", count)
 
 	return nil
+}
+
+func architectureFromCapabilities(capabilities gardenerv1beta1.Capabilities) string {
+	return cmp.Or(capabilities[v1beta1constants.ArchitectureName]...)
 }
